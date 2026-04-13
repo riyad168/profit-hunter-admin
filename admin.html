@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profit Hunter — Admin Panel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0a0908;color:#fff;min-height:100vh}
+:root{--or:#fb923c;--or2:#ea580c;--border:rgba(251,146,60,.18);--bg2:rgba(251,146,60,.04);--text2:rgba(255,255,255,.6);--text3:rgba(255,255,255,.3)}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1412,#231a16)}
+.login-card{background:#1a1210;border:1px solid var(--border);border-radius:20px;padding:36px 32px;width:100%;max-width:380px;text-align:center}
+.login-logo{width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--or),var(--or2));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#000;margin:0 auto 16px}
+.login-title{font-size:18px;font-weight:700;margin-bottom:4px}
+.login-sub{font-size:12px;color:var(--text2);margin-bottom:24px}
+.inp{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);color:#fff;padding:11px 13px;border-radius:9px;font-size:13px;outline:none;margin-bottom:12px;transition:.2s}
+.inp:focus{border-color:var(--or)}
+.inp::placeholder{color:var(--text3)}
+.btn-login{width:100%;background:linear-gradient(135deg,var(--or),var(--or2));border:none;color:#000;padding:12px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+.btn-login:hover{transform:scale(1.02)}
+.login-err{color:#f87171;font-size:12px;margin-top:8px;min-height:18px}
+
+/* ADMIN LAYOUT */
+#admin-panel{display:none;min-height:100vh}
+.admin-nav{background:rgba(10,9,8,.97);border-bottom:1px solid var(--border);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.admin-logo{display:flex;align-items:center;gap:8px}
+.admin-logo-icon{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,var(--or),var(--or2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#000}
+.admin-logo-txt{font-size:13px;font-weight:700;color:var(--or)}
+.admin-badge{background:rgba(251,146,60,.12);border:1px solid rgba(251,146,60,.25);color:var(--or);padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:.5px}
+.btn-logout-admin{background:rgba(255,0,0,.08);border:1px solid rgba(255,0,0,.15);color:#f87171;padding:6px 12px;border-radius:7px;font-size:11px;cursor:pointer}
+
+.admin-tabs{display:flex;gap:2px;padding:16px 20px 0;border-bottom:1px solid var(--border);overflow-x:auto}
+.atab{padding:9px 20px;border:none;background:transparent;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:.2s}
+.atab.active{color:var(--or);border-bottom-color:var(--or)}
+
+.admin-body{padding:20px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.sc-label{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.3px;margin-bottom:6px}
+.sc-val{font-size:24px;font-weight:700;color:var(--or)}
+.sc-sub{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* CARDS */
+.section-card{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px}
+.sc-title{font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.sc-title svg{width:16px;height:16px;stroke:var(--or);fill:none;stroke-width:2;stroke-linecap:round}
+
+/* FORMS */
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.3px}
+.fg select,.fg input,.fg textarea{background:rgba(255,255,255,.05);border:1px solid var(--border);color:#fff;padding:9px 11px;border-radius:8px;font-size:13px;outline:none;transition:.2s;width:100%}
+.fg select option{background:#1a1210}
+.fg select:focus,.fg input:focus,.fg textarea:focus{border-color:var(--or)}
+.fg textarea{resize:vertical;min-height:70px}
+
+.btn-primary{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--or),var(--or2));border:none;color:#000;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
+.btn-primary:hover{transform:scale(1.02)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-danger{display:inline-flex;align-items:center;gap:5px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);color:#f87171;padding:6px 12px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-danger:hover{background:rgba(248,113,113,.2)}
+.btn-warn{display:inline-flex;align-items:center;gap:5px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);color:#fbbf24;padding:6px 12px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-warn:hover{background:rgba(251,191,36,.15)}
+.btn-success{display:inline-flex;align-items:center;gap:5px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);color:#4ade80;padding:6px 12px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-success:hover{background:rgba(74,222,128,.15)}
+.btn-copy{background:rgba(251,146,60,.08);border:1px solid rgba(251,146,60,.2);color:var(--or);padding:5px 10px;border-radius:6px;font-size:11px;cursor:pointer}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:9px 12px;color:var(--text3);font-weight:700;letter-spacing:.3px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(251,146,60,.02)}
+.td-name{color:#fff;font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.badge-fang{background:rgba(74,222,128,.1);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.badge-blade{background:rgba(251,146,60,.1);color:var(--or);border:1px solid rgba(251,146,60,.2)}
+.badge-empire{background:rgba(168,85,247,.12);color:#c084fc;border:1px solid rgba(168,85,247,.2)}
+.badge-active{background:rgba(74,222,128,.08);color:#4ade80;border:1px solid rgba(74,222,128,.18)}
+.badge-expired{background:rgba(248,113,113,.08);color:#f87171;border:1px solid rgba(248,113,113,.18)}
+.badge-banned{background:rgba(248,113,113,.12);color:#f87171;border:1px solid rgba(248,113,113,.22)}
+.badge-broadcast-on{background:rgba(74,222,128,.1);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.badge-broadcast-off{background:rgba(255,255,255,.05);color:var(--text3);border:1px solid rgba(255,255,255,.08)}
+
+.key-display{font-family:monospace;font-size:11px;background:rgba(251,146,60,.06);border:1px solid rgba(251,146,60,.15);padding:3px 7px;border-radius:5px;color:var(--or);letter-spacing:.5px}
+
+.msg-box{padding:10px 14px;border-radius:8px;font-size:13px;margin-top:10px;display:none}
+.msg-box.ok{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);color:#4ade80}
+.msg-box.err{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:#f87171}
+
+.search-bar{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);color:#fff;padding:9px 12px;border-radius:8px;font-size:13px;outline:none;margin-bottom:14px}
+.search-bar::placeholder{color:var(--text3)}
+.search-bar:focus{border-color:var(--or)}
+
+.empty-row td{text-align:center;color:var(--text3);padding:24px;font-style:italic}
+
+.loading-spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(0,0,0,.2);border-top-color:#000;border-radius:50%;animation:spin .5s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.actions-cell{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">PH</div>
+    <div class="login-title">Admin Panel</div>
+    <div class="login-sub">Profit Hunter — Admin Access Only</div>
+    <input class="inp" type="password" id="admin-pass" placeholder="Enter admin password..." onkeydown="if(event.key==='Enter')doAdminLogin()">
+    <button class="btn-login" onclick="doAdminLogin()">Login to Admin</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ===== ADMIN PANEL ===== -->
+<div id="admin-panel">
+  <nav class="admin-nav">
+    <div class="admin-logo">
+      <div class="admin-logo-icon">PH</div>
+      <span class="admin-logo-txt">PROFIT HUNTER</span>
+      <span class="admin-badge">ADMIN</span>
+    </div>
+    <button class="btn-logout-admin" onclick="adminLogout()">Logout</button>
+  </nav>
+
+  <div class="admin-tabs">
+    <button class="atab active" onclick="switchAdminTab('overview',this)">Overview</button>
+    <button class="atab" onclick="switchAdminTab('keys',this)">Activation Keys</button>
+    <button class="atab" onclick="switchAdminTab('users',this)">Users</button>
+    <button class="atab" onclick="switchAdminTab('broadcast',this)">Broadcast</button>
+  </div>
+
+  <div class="admin-body">
+
+    <!-- OVERVIEW -->
+    <div class="tab-content active" id="tab-overview">
+      <div class="stats-row" id="overview-stats">
+        <div class="stat-card"><div class="sc-label">TOTAL USERS</div><div class="sc-val" id="stat-users">—</div><div class="sc-sub">Active accounts</div></div>
+        <div class="stat-card"><div class="sc-label">TOTAL KEYS</div><div class="sc-val" id="stat-keys">—</div><div class="sc-sub">All keys</div></div>
+        <div class="stat-card"><div class="sc-label">ACTIVE KEYS</div><div class="sc-val" id="stat-active-keys">—</div><div class="sc-sub">Not expired</div></div>
+        <div class="stat-card"><div class="sc-label">BANNED USERS</div><div class="sc-val" id="stat-banned">—</div><div class="sc-sub">Blocked accounts</div></div>
+      </div>
+      <div class="section-card">
+        <div class="sc-title">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Recent Activity
+        </div>
+        <div id="recent-users-list">
+          <div style="color:var(--text3);font-size:13px;text-align:center;padding:20px">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KEYS -->
+    <div class="tab-content" id="tab-keys">
+      <div class="section-card">
+        <div class="sc-title">
+          <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          Create New Activation Key
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Account Type</label>
+            <select id="key-type">
+              <option value="nano">HUNTER FANG (Free)</option>
+              <option value="standard" selected>HUNTER BLADE (PRO)</option>
+              <option value="premium">HUNTER EMPIRE (PREMIUM)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Key Format Type</label>
+            <select id="key-format">
+              <option value="one-time">One-time use</option>
+              <option value="user-limit">User limit</option>
+              <option value="unlimited">Unlimited use</option>
+            </select>
+          </div>
+          <div class="fg" id="maxusers-wrap" style="display:none">
+            <label>Max Users</label>
+            <input type="number" id="key-maxusers" placeholder="e.g. 10" min="1" value="5">
+          </div>
+          <div class="fg">
+            <label>Expiry Date (optional)</label>
+            <input type="date" id="key-expiry">
+          </div>
+        </div>
+        <div class="fg" style="margin-bottom:12px">
+          <label>Note (optional)</label>
+          <input type="text" id="key-note" placeholder="e.g. For @username or batch name">
+        </div>
+        <button class="btn-primary" onclick="createKey()" id="btn-create-key">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Generate Key
+        </button>
+        <div class="msg-box" id="key-create-msg"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="sc-title">
+          <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777z"/></svg>
+          All Activation Keys
+        </div>
+        <input class="search-bar" type="text" placeholder="Search keys..." oninput="filterKeys(this.value)" id="key-search">
+        <div class="tbl-wrap">
+          <table id="keys-table">
+            <thead><tr><th>KEY</th><th>TYPE</th><th>FORMAT</th><th>USED BY</th><th>STATUS</th><th>EXPIRY</th><th>NOTE</th><th>ACTIONS</th></tr></thead>
+            <tbody id="keys-tbody"><tr class="empty-row"><td colspan="8">Loading keys...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="tab-content" id="tab-users">
+      <div class="section-card">
+        <div class="sc-title">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          All Users
+        </div>
+        <input class="search-bar" type="text" placeholder="Search users by name, telegram..." oninput="filterUsers(this.value)" id="user-search">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>NAME</th><th>TELEGRAM</th><th>TIER</th><th>UNIQUE CODE</th><th>STATUS</th><th>ACTIVATED</th><th>USAGE TODAY</th><th>ACTIONS</th></tr></thead>
+            <tbody id="users-tbody"><tr class="empty-row"><td colspan="8">Loading users...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BROADCAST -->
+    <div class="tab-content" id="tab-broadcast">
+      <div class="section-card">
+        <div class="sc-title">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.36 12 19.79 19.79 0 0 1 1.21 3.58 2 2 0 0 1 3.22 1.4h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 9a16 16 0 0 0 6 6l.87-.87a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 20.9 16.92z"/></svg>
+          Send Broadcast Message
+        </div>
+        <div class="fg" style="margin-bottom:12px">
+          <label>Message</label>
+          <textarea id="bc-message" placeholder="Write your broadcast message here... (shown to all logged-in users)"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Priority</label>
+            <select id="bc-priority">
+              <option value="normal">Normal</option>
+              <option value="important">Important</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-primary" onclick="sendBroadcast()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Send to All Users
+          </button>
+          <button class="btn-danger" onclick="stopBroadcast()">Stop Current Broadcast</button>
+        </div>
+        <div class="msg-box" id="bc-msg"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="sc-title">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Broadcast History
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>MESSAGE</th><th>STATUS</th><th>SENT AT</th><th>ACTIONS</th></tr></thead>
+            <tbody id="bc-tbody"><tr class="empty-row"><td colspan="4">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, get, set, update, remove, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCKu6g1Y8ABQzavxivnhQUlnfGgEYA_n5k",
+  authDomain: "profit-hunter-d2d8c.firebaseapp.com",
+  databaseURL: "https://profit-hunter-d2d8c-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "profit-hunter-d2d8c",
+  storageBucket: "profit-hunter-d2d8c.firebasestorage.app",
+  messagingSenderId: "338571667787",
+  appId: "1:338571667787:web:77d2fe0d160667010420ce"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ========== ADMIN PASSWORD ==========
+const ADMIN_PASSWORD = "@riyad_khan01";
+
+window.doAdminLogin = function(){
+  const pass = document.getElementById('admin-pass').value;
+  const err = document.getElementById('login-err');
+  if(pass === ADMIN_PASSWORD){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-panel').style.display='block';
+    loadAll();
+  } else {
+    err.textContent = 'Wrong password. Try again.';
+    document.getElementById('admin-pass').value='';
+    setTimeout(()=>err.textContent='',3000);
+  }
+};
+
+window.adminLogout = function(){
+  document.getElementById('admin-panel').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('admin-pass').value='';
+};
+
+document.getElementById('admin-pass').addEventListener('keydown',e=>{if(e.key==='Enter')window.doAdminLogin()});
+
+// ========== TABS ==========
+window.switchAdminTab = function(name, btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.atab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+};
+
+// ========== LOAD ALL ==========
+let allKeys=[], allUsers=[], allBroadcasts=[];
+
+async function loadAll(){
+  await Promise.all([loadKeys(), loadUsers(), loadBroadcasts()]);
+  updateOverview();
+}
+
+async function loadKeys(){
+  const snap = await get(ref(db,'activationKeys'));
+  allKeys = snap.exists() ? Object.values(snap.val()) : [];
+  renderKeys(allKeys);
+}
+async function loadUsers(){
+  const snap = await get(ref(db,'users'));
+  allUsers = snap.exists() ? Object.values(snap.val()) : [];
+  renderUsers(allUsers);
+}
+async function loadBroadcasts(){
+  const snap = await get(ref(db,'broadcasts'));
+  allBroadcasts = snap.exists() ? Object.values(snap.val()) : [];
+  renderBroadcasts(allBroadcasts);
+}
+
+function updateOverview(){
+  const active = allUsers.filter(u=>!u.isDeleted&&!u.isBanned);
+  const banned = allUsers.filter(u=>u.isBanned);
+  const activeKeys = allKeys.filter(k=>!k.isExpired&&(!k.expiresAt||new Date(k.expiresAt)>new Date()));
+  document.getElementById('stat-users').textContent = active.length;
+  document.getElementById('stat-keys').textContent = allKeys.length;
+  document.getElementById('stat-active-keys').textContent = activeKeys.length;
+  document.getElementById('stat-banned').textContent = banned.length;
+
+  const recent = [...allUsers].filter(u=>!u.isDeleted).sort((a,b)=>new Date(b.activatedAt||0)-new Date(a.activatedAt||0)).slice(0,5);
+  const rcont = document.getElementById('recent-users-list');
+  if(!recent.length){rcont.innerHTML='<div style="color:var(--text3);font-size:13px;text-align:center;padding:20px">No users yet</div>';return;}
+  rcont.innerHTML=`<table style="width:100%;font-size:12px">
+    <thead><tr><th style="text-align:left;padding:7px 10px;color:var(--text3);border-bottom:1px solid var(--border)">NAME</th><th style="text-align:left;padding:7px 10px;color:var(--text3);border-bottom:1px solid var(--border)">TELEGRAM</th><th style="text-align:left;padding:7px 10px;color:var(--text3);border-bottom:1px solid var(--border)">TIER</th><th style="text-align:left;padding:7px 10px;color:var(--text3);border-bottom:1px solid var(--border)">JOINED</th></tr></thead>
+    <tbody>${recent.map(u=>`<tr><td style="padding:7px 10px;color:#fff;font-weight:600">${u.name||'—'}</td><td style="padding:7px 10px;color:var(--text2)">@${u.telegram||'—'}</td><td style="padding:7px 10px">${tierBadge(u.accountType)}</td><td style="padding:7px 10px;color:var(--text3);font-size:11px">${u.activatedAt?new Date(u.activatedAt).toLocaleDateString():'-'}</td></tr>`).join('')}</tbody>
+  </table>`;
+}
+
+// ========== KEYS ==========
+function tierBadge(type){
+  if(type==='nano') return '<span class="badge badge-fang">FANG</span>';
+  if(type==='premium') return '<span class="badge badge-empire">EMPIRE</span>';
+  return '<span class="badge badge-blade">BLADE</span>';
+}
+
+function renderKeys(keys){
+  const tbody = document.getElementById('keys-tbody');
+  if(!keys.length){tbody.innerHTML='<tr class="empty-row"><td colspan="8">No keys found</td></tr>';return;}
+  tbody.innerHTML = keys.map(k=>{
+    const isExp = k.isExpired||(k.expiresAt&&new Date(k.expiresAt)<new Date());
+    const usedCount = Array.isArray(k.usedBy)?k.usedBy.length:0;
+    const maxU = k.maxUsers||'—';
+    const formatLabel = k.type==='one-time'?'One-time':k.type==='user-limit'?`Limit (${usedCount}/${maxU})`:'Unlimited';
+    return `<tr>
+      <td><span class="key-display">${k.key||'—'}</span> <button class="btn-copy" onclick="copyText('${k.key}')">Copy</button></td>
+      <td>${tierBadge(k.accountTier||k.type==='nano'?'nano':k.key&&k.key.includes('EMPIRE')?'premium':'standard')}</td>
+      <td style="color:var(--text2);font-size:11px">${formatLabel}</td>
+      <td style="color:var(--text2)">${usedCount>0?(Array.isArray(k.usedBy)?k.usedBy.map(u=>'@'+u).join(', '):'Yes'):'—'}</td>
+      <td><span class="badge ${isExp?'badge-expired':'badge-active'}">${isExp?'EXPIRED':'ACTIVE'}</span></td>
+      <td style="color:var(--text3);font-size:11px">${k.expiresAt?new Date(k.expiresAt).toLocaleDateString():'No expiry'}</td>
+      <td style="color:var(--text3);font-size:11px;max-width:100px;word-break:break-word">${k.note||'—'}</td>
+      <td><div class="actions-cell"><button class="btn-danger" onclick="deleteKey('${k.id}')">Delete</button>${isExp?`<button class="btn-success" onclick="resetKey('${k.id}')">Reset</button>`:''}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+window.filterKeys = function(q){
+  const f = allKeys.filter(k=>(k.key||'').toLowerCase().includes(q.toLowerCase())||(k.note||'').toLowerCase().includes(q.toLowerCase()));
+  renderKeys(f);
+};
+
+window.createKey = async function(){
+  const type = document.getElementById('key-type').value;
+  const format = document.getElementById('key-format').value;
+  const expiry = document.getElementById('key-expiry').value;
+  const note = document.getElementById('key-note').value.trim();
+  const maxUsers = parseInt(document.getElementById('key-maxusers').value)||5;
+  const btn = document.getElementById('btn-create-key');
+  const msg = document.getElementById('key-create-msg');
+
+  btn.innerHTML='<span class="loading-spinner"></span> Generating...';
+  btn.disabled=true;
+
+  const prefix = type==='nano'?'HUNTER-FANG-':type==='premium'?'HUNTER-EMPIRE-':'HUNTER-BLADE-';
+  const keyStr = prefix + Math.random().toString(36).substring(2,9).toUpperCase();
+  const id = Date.now().toString()+Math.random().toString(36).substring(2,6);
+
+  const keyObj = {
+    id, key:keyStr, type:format, accountTier:type,
+    isExpired:false, usedBy:[],
+    createdAt: new Date().toISOString(),
+    note: note||null
+  };
+  if(expiry) keyObj.expiresAt = new Date(expiry).toISOString();
+  if(format==='user-limit') keyObj.maxUsers = maxUsers;
+
+  try{
+    await set(ref(db,'activationKeys/'+id), keyObj);
+    msg.className='msg-box ok';
+    msg.style.display='block';
+    msg.textContent='✓ Key created: '+keyStr;
+    setTimeout(()=>msg.style.display='none',5000);
+    document.getElementById('key-note').value='';
+    document.getElementById('key-expiry').value='';
+    await loadKeys();
+    updateOverview();
+  }catch(e){
+    msg.className='msg-box err';
+    msg.style.display='block';
+    msg.textContent='✗ Error: '+e.message;
+  }
+  btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Generate Key';
+  btn.disabled=false;
+};
+
+window.deleteKey = async function(id){
+  if(!confirm('Delete this key? This cannot be undone.')) return;
+  try{
+    await remove(ref(db,'activationKeys/'+id));
+    await loadKeys();
+    updateOverview();
+  }catch(e){alert('Error: '+e.message)}
+};
+
+window.resetKey = async function(id){
+  try{
+    await update(ref(db,'activationKeys/'+id),{isExpired:false,usedBy:[]});
+    await loadKeys();
+  }catch(e){alert('Error: '+e.message)}
+};
+
+// ========== USERS ==========
+function renderUsers(users){
+  const tbody = document.getElementById('users-tbody');
+  const active = users.filter(u=>!u.isDeleted);
+  if(!active.length){tbody.innerHTML='<tr class="empty-row"><td colspan="8">No users found</td></tr>';return;}
+  tbody.innerHTML = active.map(u=>{
+    const tier = u.accountType||'standard';
+    const liveUsed=u.dailyLiveSignalCount||0, futUsed=u.dailyFutureSignalCount||0, chartUsed=u.dailyChartAnalysisCount||0;
+    const liveLim=u.dailyLiveSignalLimit||35, futLim=u.dailyFutureSignalLimit||25, chartLim=u.dailyChartAnalysisLimit||15;
+    return `<tr>
+      <td class="td-name">${u.name||'—'}</td>
+      <td style="color:var(--or)">@${u.telegram||'—'}</td>
+      <td>${tierBadge(tier)}</td>
+      <td><span class="key-display" style="font-size:10px">${u.uniqueCode||'—'}</span></td>
+      <td>${u.isBanned?'<span class="badge badge-banned">BANNED</span>':'<span class="badge badge-active">ACTIVE</span>'}</td>
+      <td style="color:var(--text3);font-size:11px">${u.activatedAt?new Date(u.activatedAt).toLocaleDateString():'—'}</td>
+      <td style="font-size:11px;color:var(--text2)">L:${liveUsed}/${liveLim>=9999?'∞':liveLim} F:${futUsed}/${futLim>=9999?'∞':futLim} C:${chartUsed}/${chartLim}</td>
+      <td><div class="actions-cell">
+        ${u.isBanned
+          ?`<button class="btn-success" onclick="unbanUser('${u.id}')">Unban</button>`
+          :`<button class="btn-warn" onclick="banUser('${u.id}')">Ban</button>`}
+        <button class="btn-danger" onclick="deleteUser('${u.id}')">Delete</button>
+        <button class="btn-primary" style="font-size:10px;padding:5px 8px" onclick="upgradeTierPrompt('${u.id}','${tier}')">Upgrade</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+window.filterUsers = function(q){
+  const f = allUsers.filter(u=>!u.isDeleted&&((u.name||'').toLowerCase().includes(q.toLowerCase())||(u.telegram||'').toLowerCase().includes(q.toLowerCase())));
+  renderUsers(f);
+};
+
+window.banUser = async function(id){
+  if(!confirm('Ban this user?')) return;
+  await update(ref(db,'users/'+id),{isBanned:true});
+  await loadUsers(); updateOverview();
+};
+window.unbanUser = async function(id){
+  await update(ref(db,'users/'+id),{isBanned:false});
+  await loadUsers(); updateOverview();
+};
+window.deleteUser = async function(id){
+  if(!confirm('Delete this user? They will need to activate again.')) return;
+  await update(ref(db,'users/'+id),{isDeleted:true,deletedAt:new Date().toISOString()});
+  await loadUsers(); updateOverview();
+};
+window.upgradeTierPrompt = async function(id, current){
+  const options = ['nano','standard','premium'];
+  const labels = {nano:'HUNTER FANG (Free)',standard:'HUNTER BLADE (PRO)',premium:'HUNTER EMPIRE (PREMIUM)'};
+  const choice = prompt(`Current: ${labels[current]}\nEnter new tier:\n- nano (FANG)\n- standard (BLADE)\n- premium (EMPIRE)`,'standard');
+  if(!choice||!options.includes(choice.trim().toLowerCase())) return;
+  const tier = choice.trim().toLowerCase();
+  const limits = {nano:{l:35,f:25,c:15},standard:{l:100,f:75,c:50},premium:{l:99999,f:99999,c:50}};
+  const lim = limits[tier];
+  await update(ref(db,'users/'+id),{accountType:tier,dailyLiveSignalLimit:lim.l,dailyFutureSignalLimit:lim.f,dailyChartAnalysisLimit:lim.c});
+  await loadUsers();
+  alert('User tier updated to '+labels[tier]);
+};
+
+// ========== BROADCAST ==========
+function renderBroadcasts(bcs){
+  const tbody = document.getElementById('bc-tbody');
+  if(!bcs.length){tbody.innerHTML='<tr class="empty-row"><td colspan="4">No broadcasts yet</td></tr>';return;}
+  const sorted = [...bcs].sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+  tbody.innerHTML = sorted.map(b=>`<tr>
+    <td style="max-width:300px;word-break:break-word;color:rgba(255,255,255,.8)">${b.message||b.text||'—'}</td>
+    <td><span class="badge ${b.isActive?'badge-broadcast-on':'badge-broadcast-off'}">${b.isActive?'ACTIVE':'OFF'}</span></td>
+    <td style="color:var(--text3);font-size:11px">${b.createdAt?new Date(b.createdAt).toLocaleString():'—'}</td>
+    <td><div class="actions-cell">
+      ${!b.isActive?`<button class="btn-success" onclick="activateBroadcast('${b.id}')">Activate</button>`:''}
+      <button class="btn-danger" onclick="deleteBroadcast('${b.id}')">Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+window.sendBroadcast = async function(){
+  const msg = document.getElementById('bc-message').value.trim();
+  if(!msg){alert('Please write a message first');return;}
+  const id = Date.now().toString()+Math.random().toString(36).substring(2,5);
+  // Deactivate all existing
+  for(const b of allBroadcasts){
+    if(b.isActive) await update(ref(db,'broadcasts/'+b.id),{isActive:false});
+  }
+  await set(ref(db,'broadcasts/'+id),{
+    id, message:msg, isActive:true,
+    priority: document.getElementById('bc-priority').value,
+    createdAt: new Date().toISOString()
+  });
+  document.getElementById('bc-message').value='';
+  const m=document.getElementById('bc-msg');
+  m.className='msg-box ok'; m.style.display='block';
+  m.textContent='✓ Broadcast sent to all users!';
+  setTimeout(()=>m.style.display='none',4000);
+  await loadBroadcasts();
+};
+
+window.stopBroadcast = async function(){
+  for(const b of allBroadcasts){
+    if(b.isActive) await update(ref(db,'broadcasts/'+b.id),{isActive:false});
+  }
+  const m=document.getElementById('bc-msg');
+  m.className='msg-box ok'; m.style.display='block';
+  m.textContent='✓ All broadcasts stopped.';
+  setTimeout(()=>m.style.display='none',3000);
+  await loadBroadcasts();
+};
+window.activateBroadcast = async function(id){
+  for(const b of allBroadcasts){
+    await update(ref(db,'broadcasts/'+b.id),{isActive:false});
+  }
+  await update(ref(db,'broadcasts/'+id),{isActive:true});
+  await loadBroadcasts();
+};
+window.deleteBroadcast = async function(id){
+  if(!confirm('Delete this broadcast?')) return;
+  await remove(ref(db,'broadcasts/'+id));
+  await loadBroadcasts();
+};
+
+// ========== UTILS ==========
+window.copyText = function(text){
+  navigator.clipboard.writeText(text).then(()=>{
+    const els=document.querySelectorAll('.btn-copy');
+    alert('Copied: '+text);
+  });
+};
+
+// Key format toggle
+document.getElementById('key-format').addEventListener('change',function(){
+  document.getElementById('maxusers-wrap').style.display=this.value==='user-limit'?'block':'none';
+});
+</script>
+</body>
+</html>
